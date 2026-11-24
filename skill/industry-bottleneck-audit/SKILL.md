@@ -21,6 +21,8 @@ Machine-native artifacts such as canonical bundles, claim ledgers, evidence pack
 
 ## Discovery Before Case Freeze
 
+When a vendor's list of applications prompts the question, distinguish supplier diligence from a capability comparison. For the latter, start with one buyer decision: under what operating conditions does the best existing option miss a binding requirement, and what system-level comparison would show that another option now qualifies? Use the vendor to locate evidence, not to define the search universe. An explicit supplier-only question does not need a cross-industry scan.
+
 When the user asks an open-ended question such as “what bottlenecks does this new capability loosen?” or “which industries could this affect?”, do not freeze one industry case yet. Read [references/capability-discovery.md](references/capability-discovery.md), freeze the demonstrated capability shock, and run the open-world discovery pass first. Its job is candidate recall across task domains, including non-obvious adjacencies and blocked controls; it is not yet an industry verdict.
 
 Only after the capability surface and candidate task families are visible should the analysis select material candidates and freeze a separate `Y/Q/Omega/t` case for each one. Do not describe the resulting list as exhaustive unless a declared search universe and saturation test support that claim.

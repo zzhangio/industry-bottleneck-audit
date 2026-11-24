@@ -40,6 +40,10 @@ Examples of bridge conditions include accepted platform delivery, customer quali
 
 ## Measure Before Scoring
 
+When comparing routes, a shared acceptance label is not enough to merge them. On the diagram, keep a separate lane or inset wherever the receiver, qualification steps, or right to revise changes the decision. Mark the last demonstrated handoff and the next unverified one; if none is demonstrated, label the lane conditional. Split alternatives only where their integration or approval burden differs. Do not infer delivery or learning time from arrow count.
+
+For each claimed feedback loop, show what result returns, who can act on it, and whether the revised output was accepted. A first delivery, telemetry alone, or permission to try again does not demonstrate a completed iteration. If a link is missing, mark that loop conditional and continue with the supported branches. Withhold the comparative conclusion only if the gap could change it. For one route with one known handoff, a sentence is enough.
+
 Prefer direct quantities with ranges and denominators:
 
 | Field | Preferred measurement |
