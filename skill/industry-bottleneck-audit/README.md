@@ -21,7 +21,7 @@ macOS、Linux 或 Windows 通用 Python 安装（在本 Skill 目录运行）：
 python3 scripts/install_skill.py
 ```
 
-也可以在代理任务中直接附加本目录的 `SKILL.md` 及其 `references/`、`schemas/` 和 `scripts/`。安装或升级会自动清理旧版残留文件并校验 SHA-256；完成后重新开始任务，使代理重新发现 Skill。
+也可以在代理任务中直接附加本目录的 `SKILL.md` 及其 `references/`、`schemas/` 和 `scripts/`。安装或升级默认保留用户自定义文件（仅清理上次 `.install-manifest.json` 清单中记录的旧版文件；无旧清单时不删除任何文件）并校验 SHA-256；完成后重新开始任务，使代理重新发现 Skill。
 
 快速版不需要 Python 依赖。完整版若要校验 canonical audit bundle，安装 Draft 2020-12 Schema 校验依赖：
 

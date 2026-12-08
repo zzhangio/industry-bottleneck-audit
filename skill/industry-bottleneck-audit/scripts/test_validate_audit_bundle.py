@@ -75,6 +75,16 @@ class AuditBundleValidatorTests(unittest.TestCase):
         bundle["nodes"][0]["constraint_role"]["gate_level"] = "absolute"
         self.assert_error_contains(bundle, "schema")
 
+    def test_edge_role_optional_and_enforced(self) -> None:
+        for role in ("primary", "feedback", "substitute", "bypass"):
+            with self.subTest(edge_role=role):
+                bundle = copy.deepcopy(self.base)
+                bundle["edges"][0]["edge_role"] = role
+                self.assertEqual(self.errors(bundle), [])
+        invalid = copy.deepcopy(self.base)
+        invalid["edges"][0]["edge_role"] = "loop"
+        self.assert_error_contains(invalid, "schema")
+
     def test_adoption_path_right_and_source_references(self) -> None:
         bundle = copy.deepcopy(self.base)
         bundle["adoption_paths"] = [{

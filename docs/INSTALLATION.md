@@ -2,7 +2,7 @@
 
 ## Codex installation
 
-Cross-platform (Python 3, recommended — excludes Python caches, removes stale files on upgrade, and verifies SHA-256 hashes):
+Cross-platform (Python 3, recommended — excludes Python caches, preserves user-added files while removing obsolete files recorded in the previous install manifest, and verifies SHA-256 hashes):
 
 ```bash
 python3 skill/industry-bottleneck-audit/scripts/install_skill.py
@@ -14,7 +14,7 @@ Windows PowerShell:
 .\skill\industry-bottleneck-audit\scripts\install_skill.ps1
 ```
 
-Both scripts copy the skill to `~/.codex/skills/industry-bottleneck-audit` (or `%USERPROFILE%\.codex\skills\industry-bottleneck-audit` on Windows), exclude Python caches, remove stale files from earlier versions, verify SHA-256 hashes, and are idempotent. Use `--target <dir>` with `install_skill.py` to install into another agent's skill directory.
+Both scripts copy the skill to `~/.codex/skills/industry-bottleneck-audit` (or `%USERPROFILE%\.codex\skills\industry-bottleneck-audit` on Windows), exclude Python caches, verify SHA-256 hashes, and record an `.install-manifest.json` so upgrades only clean up previously installed release files without deleting user-added notes (if no prior manifest exists, nothing is deleted). Use `--target <dir>` with `install_skill.py` to install into another agent's skill directory.
 
 Start a new task after installation so the skill is discovered.
 

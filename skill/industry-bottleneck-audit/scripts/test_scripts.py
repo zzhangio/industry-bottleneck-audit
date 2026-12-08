@@ -114,20 +114,53 @@ class LoopProfileValidatorTests(unittest.TestCase):
 
 
 class InstallSkillTests(unittest.TestCase):
-    def test_install_upgrade_idempotent_and_cleans_stale_files(self) -> None:
+    def test_install_preserves_user_files_and_cleans_only_manifested_stale_files(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "industry-bottleneck-audit"
+            # Pre-existing user file before any manifest exists must be preserved.
+            preexisting = target / "references" / "my-local-notes.md"
+            preexisting.parent.mkdir(parents=True, exist_ok=True)
+            preexisting.write_text("keep me", encoding="utf-8")
+
             with redirect_stdout(io.StringIO()):
                 install_skill.install_skill(SKILL_DIR, target)
             self.assertTrue((target / "SKILL.md").is_file())
             self.assertFalse((target / "industry-bottleneck-audit").exists())
+            self.assertTrue(preexisting.is_file())
 
-            stale = target / "references" / "obsolete-file.md"
-            stale.write_text("stale", encoding="utf-8")
+            # Add another user file after install (not in manifest) and simulate a removed release file in manifest.
+            added_note = target / "my-scratchpad.md"
+            added_note.write_text("also keep me", encoding="utf-8")
+
+            stale = target / "references" / "legacy" / "obsolete-release-file.md"
+            stale.parent.mkdir(parents=True, exist_ok=True)
+            stale.write_text("old release file", encoding="utf-8")
+            manifest_path = target / install_skill.MANIFEST_NAME
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            manifest["files"].append("references/legacy/obsolete-release-file.md")
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
             with redirect_stdout(io.StringIO()):
                 install_skill.install_skill(SKILL_DIR, target)
+
+            self.assertTrue(preexisting.is_file())
+            self.assertTrue(added_note.is_file())
             self.assertFalse(stale.exists())
+            self.assertFalse(stale.parent.exists())
             self.assertTrue((target / "SKILL.md").is_file())
+
+    def test_corrupt_manifest_disables_cleanup_and_preserves_files(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "industry-bottleneck-audit"
+            with redirect_stdout(io.StringIO()):
+                install_skill.install_skill(SKILL_DIR, target)
+            extra = target / "references" / "custom.md"
+            extra.write_text("custom", encoding="utf-8")
+            (target / install_skill.MANIFEST_NAME).write_text("{not-json", encoding="utf-8")
+
+            with redirect_stdout(io.StringIO()):
+                install_skill.install_skill(SKILL_DIR, target)
+            self.assertTrue(extra.is_file())
 
 
 if __name__ == "__main__":

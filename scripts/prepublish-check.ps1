@@ -146,6 +146,9 @@ if ($LASTEXITCODE -ne 0) { throw 'Audit-bundle self-test failed.' }
 & python -X utf8 $validator @bundles
 if ($LASTEXITCODE -ne 0) { throw 'Example audit bundle validation failed.' }
 
+& python -X utf8 -m unittest (Join-Path $rootPath 'scripts\test_prepublish_check.py')
+if ($LASTEXITCODE -ne 0) { throw 'Prepublish checker unit tests failed.' }
+
 & python -X utf8 -m unittest (Join-Path $skill 'scripts\test_validate_audit_bundle.py')
 if ($LASTEXITCODE -ne 0) { throw 'Audit-bundle unit tests failed.' }
 

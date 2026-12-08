@@ -228,6 +228,7 @@
         "edge_id": { "type": "string", "minLength": 1 },
         "from": { "type": "string", "minLength": 1 },
         "to": { "type": "string", "minLength": 1 },
+        "edge_role": { "enum": ["primary", "feedback", "substitute", "bypass"] },
         "transmitted_object": { "type": "string", "minLength": 1 },
         "mechanism": { "type": "string", "minLength": 1 },
         "status": { "enum": ["observed", "inferred", "conditional", "speculative"] },

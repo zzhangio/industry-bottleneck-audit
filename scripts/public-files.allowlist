@@ -25,6 +25,7 @@ README.md
 scripts/prepublish-check.ps1
 scripts/prepublish_check.py
 scripts/public-files.allowlist
+scripts/test_prepublish_check.py
 skill/industry-bottleneck-audit/agents/openai.yaml
 skill/industry-bottleneck-audit/examples/minimal-audit-bundle.json
 skill/industry-bottleneck-audit/examples/minimal-audit-visual.html

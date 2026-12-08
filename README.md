@@ -42,7 +42,7 @@ cd industry-bottleneck-audit
 .\skill\industry-bottleneck-audit\scripts\install_skill.ps1
 ```
 
-macOS 或 Linux（跨平台，自动排除缓存、清理旧版残留并校验 SHA-256）：
+macOS 或 Linux（跨平台，自动排除缓存、保留用户自建笔记，仅清理上次安装清单记录的旧版文件，并校验 SHA-256）：
 
 ```bash
 git clone https://github.com/zzhangio/industry-bottleneck-audit.git

@@ -52,6 +52,23 @@ def _iter_repo_files(root: Path) -> list[Path]:
     return sorted(files)
 
 
+def _tracked_git_files(root: Path) -> set[str] | None:
+    if not (root / ".git").exists():
+        return None
+    result = subprocess.run(
+        ["git", "-C", str(root), "ls-files", "-z"],
+        capture_output=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        return None
+    return {
+        entry.decode("utf-8", errors="replace").replace("\\", "/")
+        for entry in result.stdout.split(b"\0")
+        if entry
+    }
+
+
 def _run(cmd: list[str], cwd: Path, env: dict[str, str]) -> None:
     result = subprocess.run(cmd, cwd=cwd, env=env, check=False)
     if result.returncode != 0:
@@ -61,15 +78,19 @@ def _run(cmd: list[str], cwd: Path, env: dict[str, str]) -> None:
 def check_repository(root: Path, private_denylist: Path | None = None) -> list[str]:
     errors: list[str] = []
     all_files = _iter_repo_files(root)
+    tracked_files = _tracked_git_files(root)
 
-    # Ignore transient Python bytecode caches during local runs while still rejecting tracked ones
+    # Ignore only untracked local Python bytecode caches; reject tracked or non-git caches.
     files: list[Path] = []
     for path in all_files:
         rel = path.relative_to(root).as_posix()
         rel_parts = path.relative_to(root).parts
-        if "__pycache__" in rel_parts or path.suffix in {".pyc", ".pyo"}:
-            continue
-        if (
+        is_bytecode = "__pycache__" in rel_parts or path.suffix in {".pyc", ".pyo"}
+        if is_bytecode:
+            if tracked_files is not None and rel not in tracked_files:
+                continue
+            errors.append(f"forbidden file: {rel}")
+        elif (
             path.name == ".env"
             or path.name.startswith(".env.")
             or path.suffix in {".pem", ".key"}
@@ -183,6 +204,7 @@ def run_tests(root: Path) -> None:
 
     _run([*py, str(validator), "--self-test"], cwd=root, env=env)
     _run([*py, str(validator), *(str(p) for p in examples)], cwd=root, env=env)
+    _run([*py, "-m", "unittest", str(root / "scripts" / "test_prepublish_check.py")], cwd=root, env=env)
     for test_file in (
         "test_validate_audit_bundle.py",
         "test_render_audit_visual.py",
