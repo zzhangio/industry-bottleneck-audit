@@ -15,14 +15,13 @@
 .\scripts\install_skill.ps1
 ```
 
-macOS 或 Linux（在本 Skill 目录运行）：
+macOS、Linux 或 Windows 通用 Python 安装（在本 Skill 目录运行）：
 
 ```bash
-mkdir -p ~/.codex/skills/industry-bottleneck-audit
-cp -R ./. ~/.codex/skills/industry-bottleneck-audit/
+python3 scripts/install_skill.py
 ```
 
-也可以在代理任务中直接附加本目录的 `SKILL.md` 及其 `references/`、`schemas/` 和 `scripts/`。复制后重新开始任务，使代理重新发现 Skill。
+也可以在代理任务中直接附加本目录的 `SKILL.md` 及其 `references/`、`schemas/` 和 `scripts/`。安装或升级会自动清理旧版残留文件并校验 SHA-256；完成后重新开始任务，使代理重新发现 Skill。
 
 快速版不需要 Python 依赖。完整版若要校验 canonical audit bundle，安装 Draft 2020-12 Schema 校验依赖：
 
@@ -61,11 +60,11 @@ HTML 不依赖外部前端库，可离线打开；节点可点击查看 Gate/Lev
 
 ## 搜索与云端环境
 
-AnySearch 不是运行依赖，也不随仓库分发。代理可以使用当前环境允许的搜索工具，也可以使用用户提供的、可追溯的来源包。
+本 Skill 不绑定任何特定搜索服务，也不随仓库分发 API key。代理可以使用当前环境允许的搜索工具，也可以使用用户提供的、可追溯的来源包。
 
-如果云端没有 AnySearch：
+如果当前环境没有网页搜索工具：
 
-1. 使用环境已有的网页搜索或专业数据连接器，并记录实际使用的来源。
+1. 使用环境已有的搜索或专业数据连接器，并记录实际使用的来源。
 2. 没有任何搜索能力时，要求或读取用户提供的证据包。
 3. 证据仍不足时，只输出范围、候选路径、未知项和调查计划，标记为 `tool_blocked` 或证据不足；不要声称已经完成当前行业审计。
 
@@ -76,9 +75,16 @@ AnySearch 不是运行依赖，也不随仓库分发。代理可以使用当前�
 在公开仓库根目录运行（不是本 Skill 目录）：
 
 ```bash
+python -B scripts/prepublish_check.py
+```
+
+或单独运行校验与测试：
+
+```bash
 python skill/industry-bottleneck-audit/scripts/validate_audit_bundle.py --self-test
 python -m unittest skill/industry-bottleneck-audit/scripts/test_validate_audit_bundle.py
 python -m unittest skill/industry-bottleneck-audit/scripts/test_render_audit_visual.py
+python -m unittest skill/industry-bottleneck-audit/scripts/test_scripts.py
 python skill/industry-bottleneck-audit/scripts/validate_audit_bundle.py skill/industry-bottleneck-audit/examples/minimal-audit-bundle.json skill/industry-bottleneck-audit/examples/minimal-non-cone-bundle.json skill/industry-bottleneck-audit/examples/minimal-unresolved-bundle.json
 ```
 

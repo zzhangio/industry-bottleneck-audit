@@ -42,13 +42,12 @@ cd industry-bottleneck-audit
 .\skill\industry-bottleneck-audit\scripts\install_skill.ps1
 ```
 
-macOS 或 Linux：
+macOS 或 Linux（跨平台，自动排除缓存、清理旧版残留并校验 SHA-256）：
 
 ```bash
 git clone https://github.com/zzhangio/industry-bottleneck-audit.git
-mkdir -p ~/.codex/skills/industry-bottleneck-audit
-cp -R industry-bottleneck-audit/skill/industry-bottleneck-audit/. \
-  ~/.codex/skills/industry-bottleneck-audit/
+cd industry-bottleneck-audit
+python3 skill/industry-bottleneck-audit/scripts/install_skill.py
 ```
 
 重新打开一个 Codex 会话，然后直接提问：

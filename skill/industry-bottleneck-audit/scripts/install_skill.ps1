@@ -31,11 +31,29 @@ New-Item -ItemType Directory -Force -Path $targetPath | Out-Null
 $prefix = $sourcePath + '\'
 $sourceFiles = Get-ChildItem -LiteralPath $sourcePath -File -Recurse -Force |
     Where-Object { $_.FullName -notlike '*\__pycache__\*' -and $_.Extension -ne '.pyc' }
+$sourceRelSet = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
 foreach ($file in $sourceFiles) {
     $relative = $file.FullName.Substring($prefix.Length)
+    [void]$sourceRelSet.Add($relative)
     $installed = Join-Path $targetPath $relative
     New-Item -ItemType Directory -Force -Path (Split-Path $installed) | Out-Null
     Copy-Item -LiteralPath $file.FullName -Destination $installed -Force
+}
+
+$targetPrefix = $targetPath + '\'
+$installedFiles = Get-ChildItem -LiteralPath $targetPath -File -Recurse -Force
+foreach ($file in $installedFiles) {
+    $relative = $file.FullName.Substring($targetPrefix.Length)
+    if (-not $sourceRelSet.Contains($relative)) {
+        Remove-Item -LiteralPath $file.FullName -Force
+    }
+}
+$installedDirs = Get-ChildItem -LiteralPath $targetPath -Directory -Recurse -Force |
+    Sort-Object { $_.FullName.Length } -Descending
+foreach ($dir in $installedDirs) {
+    if (-not (Get-ChildItem -LiteralPath $dir.FullName -Force)) {
+        Remove-Item -LiteralPath $dir.FullName -Force
+    }
 }
 
 $mismatches = foreach ($file in $sourceFiles) {

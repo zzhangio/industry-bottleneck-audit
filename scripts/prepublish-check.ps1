@@ -49,8 +49,13 @@ $secretPattern = '(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-
 # Reject generic drive-rooted and home paths; keep machine-specific terms in the private denylist.
 $localPathPattern = '(?i)((?<![A-Z0-9_])[A-Z]:[\\/]|/Users/[^/]+/|/home/[^/]+/)'
 
+$skipScanPaths = @(
+    $PSCommandPath,
+    (Join-Path $rootPath 'scripts\prepublish_check.py')
+)
+
 foreach ($file in $files | Where-Object {
-    $_.Extension -in $textExtensions -and $_.FullName -ne $PSCommandPath
+    $_.Extension -in $textExtensions -and $_.FullName -notin $skipScanPaths
 }) {
     $content = Get-Content -LiteralPath $file.FullName -Raw
     if ($content -match $secretPattern) {
@@ -69,7 +74,7 @@ if ($PrivateDenylist) {
             ForEach-Object { $_.Trim() } |
             Where-Object { $_ -and -not $_.StartsWith('#') }
         foreach ($file in $files | Where-Object {
-            $_.Extension -in $textExtensions -and $_.FullName -ne $PSCommandPath
+            $_.Extension -in $textExtensions -and $_.FullName -notin $skipScanPaths
         }) {
             $content = Get-Content -LiteralPath $file.FullName -Raw
             foreach ($term in $privateTerms) {
@@ -129,19 +134,26 @@ if ($errors.Count -gt 0) {
 
 $skill = Join-Path $rootPath 'skill\industry-bottleneck-audit'
 $validator = Join-Path $skill 'scripts\validate_audit_bundle.py'
-$bundle = Join-Path $skill 'examples\minimal-audit-bundle.json'
+$bundles = @(
+    (Join-Path $skill 'examples\minimal-audit-bundle.json'),
+    (Join-Path $skill 'examples\minimal-non-cone-bundle.json'),
+    (Join-Path $skill 'examples\minimal-unresolved-bundle.json')
+)
 
 & python -X utf8 $validator --self-test
 if ($LASTEXITCODE -ne 0) { throw 'Audit-bundle self-test failed.' }
 
-& python -X utf8 $validator $bundle
-if ($LASTEXITCODE -ne 0) { throw 'Minimal audit bundle validation failed.' }
+& python -X utf8 $validator @bundles
+if ($LASTEXITCODE -ne 0) { throw 'Example audit bundle validation failed.' }
 
 & python -X utf8 -m unittest (Join-Path $skill 'scripts\test_validate_audit_bundle.py')
 if ($LASTEXITCODE -ne 0) { throw 'Audit-bundle unit tests failed.' }
 
 & python -X utf8 -m unittest (Join-Path $skill 'scripts\test_render_audit_visual.py')
 if ($LASTEXITCODE -ne 0) { throw 'Visual renderer unit tests failed.' }
+
+& python -X utf8 -m unittest (Join-Path $skill 'scripts\test_scripts.py')
+if ($LASTEXITCODE -ne 0) { throw 'Helper script unit tests failed.' }
 
 & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $skill 'scripts\test_install_skill.ps1')
 if ($LASTEXITCODE -ne 0) { throw 'Installation smoke test failed.' }

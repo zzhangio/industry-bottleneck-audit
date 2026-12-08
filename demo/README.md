@@ -4,6 +4,7 @@
 
 - [Open the v2 interactive topology](https://htmlpreview.github.io/?https://github.com/zzhangio/industry-bottleneck-audit/blob/main/demo/ai-short-drama-topology-demo-v2.html)
 - [View the v2 self-contained HTML](ai-short-drama-topology-demo-v2.html)
+- [View the README-card source](ai-short-drama-readme-card.html)
 
 [![AI short-drama bottleneck topology: production widens while qualified monetization still narrows](ai-short-drama-readme-card.png)](https://htmlpreview.github.io/?https://github.com/zzhangio/industry-bottleneck-audit/blob/main/demo/ai-short-drama-topology-demo-v2.html)
 

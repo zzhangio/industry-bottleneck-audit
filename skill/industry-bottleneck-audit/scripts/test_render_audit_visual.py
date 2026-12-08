@@ -22,10 +22,14 @@ class RenderAuditVisualTests(unittest.TestCase):
         self.assertIn("Synthetic qualified-service example", rendered)
         self.assertIn('id="graph"', rendered)
         self.assertIn('id="claims"', rendered)
-        self.assertIn('id="timeline"', rendered)
-        self.assertIn('id="companies"', rendered)
-        self.assertIn('id="sources"', rendered)
+        self.assertIn('id="timeline" role="tabpanel"', rendered)
+        self.assertIn('id="companies" role="tabpanel"', rendered)
+        self.assertIn('id="sources" role="tabpanel"', rendered)
         self.assertIn('id="relationList"', rendered)
+        self.assertIn('id="scaleBalancesSection"', rendered)
+        self.assertIn('id="adoptionPathsSection"', rendered)
+        self.assertIn("hypothesesByVersion", rendered)
+        self.assertIn("computeRanks", rendered)
         self.assertIn("showEdge", rendered)
         self.assertIn("status:p.status", rendered)
         self.assertIn("evidenceBlock(c.evidence_ids)", rendered)
@@ -35,6 +39,12 @@ class RenderAuditVisualTests(unittest.TestCase):
         self.assertIn("scroll-margin-top:72px", rendered)
         self.assertIn('"audit_id":"example-qualified-service"', rendered)
         self.assertNotIn("__AUDIT_DATA__", rendered)
+
+    def test_checked_in_example_html_matches_renderer(self):
+        bundle = json.loads(self.example.read_text(encoding="utf-8"))
+        expected = MODULE.render_bundle(bundle)
+        actual = (HERE.parent / "examples" / "minimal-audit-visual.html").read_text(encoding="utf-8")
+        self.assertEqual(actual, expected)
 
     def test_script_writes_utf8_html(self):
         bundle = json.loads(self.example.read_text(encoding="utf-8"))

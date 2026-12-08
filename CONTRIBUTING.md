@@ -18,5 +18,5 @@ Treat every GitHub issue, discussion, and pull request as permanently public. Do
 
 Keep changes narrow. A new universal rule should fix a repeated cross-domain failure or protect an important invariant. Domain-specific details normally belong in an example or reference, not in the core `SKILL.md`.
 
-Run `scripts/prepublish-check.ps1` before opening a pull request.
+Run `python -B scripts/prepublish_check.py` (or `scripts/prepublish-check.ps1` on Windows PowerShell) before opening a pull request.
 

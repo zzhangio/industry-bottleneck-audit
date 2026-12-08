@@ -2,20 +2,19 @@
 
 ## Codex installation
 
-Windows:
+Cross-platform (Python 3, recommended — excludes Python caches, removes stale files on upgrade, and verifies SHA-256 hashes):
+
+```bash
+python3 skill/industry-bottleneck-audit/scripts/install_skill.py
+```
+
+Windows PowerShell:
 
 ```powershell
 .\skill\industry-bottleneck-audit\scripts\install_skill.ps1
 ```
 
-The script copies the skill to `%USERPROFILE%\.codex\skills\industry-bottleneck-audit`, excludes Python caches, verifies SHA-256 hashes, and is idempotent.
-
-macOS or Linux:
-
-```bash
-mkdir -p ~/.codex/skills/industry-bottleneck-audit
-cp -R skill/industry-bottleneck-audit/. ~/.codex/skills/industry-bottleneck-audit/
-```
+Both scripts copy the skill to `~/.codex/skills/industry-bottleneck-audit` (or `%USERPROFILE%\.codex\skills\industry-bottleneck-audit` on Windows), exclude Python caches, remove stale files from earlier versions, verify SHA-256 hashes, and are idempotent. Use `--target <dir>` with `install_skill.py` to install into another agent's skill directory.
 
 Start a new task after installation so the skill is discovered.
 

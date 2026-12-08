@@ -154,20 +154,7 @@
       "additionalProperties": false,
       "required": ["classification", "minimum_cut", "alternatives", "largest_unknowns"],
       "properties": {
-        "classification": {
-          "enum": [
-            "direct_cone",
-            "feedback_cone",
-            "institutional_cone",
-            "emergent_cluster_cone",
-            "conditional_cone",
-            "cyclical_narrowness",
-            "hidden_cone",
-            "divergent_network",
-            "non_cone_network",
-            "unresolved"
-          ]
-        },
+        "classification": { "$ref": "#/$defs/structureClassification" },
         "minimum_cut": { "$ref": "#/$defs/idArray" },
         "alternatives": { "$ref": "#/$defs/idArray" },
         "largest_unknowns": {

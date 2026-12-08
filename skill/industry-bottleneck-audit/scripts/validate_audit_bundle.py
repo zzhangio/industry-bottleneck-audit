@@ -64,7 +64,7 @@ def _schema_errors(data: Any) -> list[str]:
     if Draft202012Validator is None:
         return [
             "schema: jsonschema is required for Full Audit validation; "
-            "install skills/industry-bottleneck-audit/requirements.txt"
+            "install skill/industry-bottleneck-audit/requirements.txt"
         ]
     try:
         validator = _schema_validator()
@@ -823,7 +823,10 @@ def _self_test() -> int:
                     "activation_dependency": "Unknown complementary activation",
                     "observable": "Qualified flow changes after the node changes",
                 },
-                "scores": {key: None for key in SCORE_KEYS},
+                "scores": {
+                    key: {"status": "unknown", "explanation": "Self-test placeholder score"}
+                    for key in SCORE_KEYS
+                },
                 "evidence_ids": ["S1"],
                 "unknowns": [],
             }
@@ -879,11 +882,14 @@ def _self_test() -> int:
             "low_impact_control": None,
         },
     }
-    errors, _ = validate_bundle(valid)
+    errors, warnings = validate_bundle(valid)
     if errors:
         print("SELF-TEST FAILED: valid fixture rejected", file=sys.stderr)
         for error in errors:
             print(f"  - {error}", file=sys.stderr)
+        return 1
+    if any("legacy migration" in warning for warning in warnings):
+        print("SELF-TEST FAILED: current schema fixture triggered legacy warning", file=sys.stderr)
         return 1
     invalid = json.loads(json.dumps(valid))
     invalid["claims"][0]["evidence_ids"] = ["MISSING"]

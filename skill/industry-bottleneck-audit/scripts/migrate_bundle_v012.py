@@ -83,36 +83,53 @@ def migrate(data: dict[str, Any]) -> dict[str, Any]:
             ).strip()
 
     for node in result.get("nodes", []):
+        if not isinstance(node, dict):
+            continue
         node.setdefault("constraint_role", default_role())
-        for key in SCORE_KEYS:
-            if node.get("scores", {}).get(key) is None:
-                node["scores"][key] = unknown_score()
+        scores = node.setdefault("scores", {})
+        if isinstance(scores, dict):
+            for key in SCORE_KEYS:
+                if scores.get(key) is None:
+                    scores[key] = unknown_score()
     for company in result.get("companies", []):
-        for key in ("P_joint", "P_own", "P_cycle", "P_now"):
-            if company.get("scores", {}).get(key) is None:
-                company["scores"][key] = unknown_score()
+        if not isinstance(company, dict):
+            continue
+        scores = company.setdefault("scores", {})
+        if isinstance(scores, dict):
+            for key in ("P_joint", "P_own", "P_cycle", "P_now"):
+                if scores.get(key) is None:
+                    scores[key] = unknown_score()
 
     if result.get("mode") in {"dynamic", "technology_first", "evidence_event"} and not result.get("scale_balances"):
-        snapshot_ids = [item.get("snapshot_id") for item in result.get("snapshots", [])]
-        node_ids = [item.get("node_id") for item in result.get("nodes", [])]
-        observation_fields = (
-            "qualified_volume", "unit_labor", "total_labor_or_headcount", "role_and_wage_mix",
-            "organization_or_site_count", "unit_cost", "total_spend_or_revenue",
-            "queue_or_service_level", "released_capacity_destination", "rebound_or_induced_demand",
-        )
-        balance = {
-            "scale_balance_id": "SB-MIGRATION-1",
-            "node_id": node_ids[0],
-            "before_snapshot_id": snapshot_ids[-1],
-            "after_snapshot_id": None,
-            "boundary_and_unit": "Historical evaluation boundary; comparable scale denominator was not recorded",
-            "classification": ["unresolved"],
-            "comparability_notes": "Added as explicit unknowns during v0.12 migration; no historical scale conclusion was inferred",
-            "unknowns": ["Comparable before/after output, labor, cost, and queue data"],
-        }
-        for field in observation_fields:
-            balance[field] = unknown_observation()
-        result["scale_balances"] = [balance]
+        snapshot_ids = [
+            item.get("snapshot_id")
+            for item in result.get("snapshots", [])
+            if isinstance(item, dict) and item.get("snapshot_id")
+        ]
+        node_ids = [
+            item.get("node_id")
+            for item in result.get("nodes", [])
+            if isinstance(item, dict) and item.get("node_id")
+        ]
+        if node_ids and snapshot_ids:
+            observation_fields = (
+                "qualified_volume", "unit_labor", "total_labor_or_headcount", "role_and_wage_mix",
+                "organization_or_site_count", "unit_cost", "total_spend_or_revenue",
+                "queue_or_service_level", "released_capacity_destination", "rebound_or_induced_demand",
+            )
+            balance = {
+                "scale_balance_id": "SB-MIGRATION-1",
+                "node_id": node_ids[0],
+                "before_snapshot_id": snapshot_ids[-1],
+                "after_snapshot_id": None,
+                "boundary_and_unit": "Historical evaluation boundary; comparable scale denominator was not recorded",
+                "classification": ["unresolved"],
+                "comparability_notes": "Added as explicit unknowns during v0.12 migration; no historical scale conclusion was inferred",
+                "unknowns": ["Comparable before/after output, labor, cost, and queue data"],
+            }
+            for field in observation_fields:
+                balance[field] = unknown_observation()
+            result["scale_balances"] = [balance]
 
     return result
 

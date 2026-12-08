@@ -2,9 +2,12 @@
 
 ## Unreleased
 
+- Fixed validator missing-dependency path (`skill/` instead of `skills/`), self-test legacy-score warning, and defensive guards in `migrate_bundle_v012.py`.
+- Fixed `render_audit_visual.py` hypothesis version indexing (`hypothesis_id@version`), cyclic/feedback-loop graph layout, edge language-toggle state, missing `tabpanel` roles, and added rendering for `1.0-draft.3` `topology_transitions`, `scale_balances`, and `adoption_paths`; resynchronized `examples/minimal-audit-visual.html`.
+- Added cross-platform `scripts/prepublish_check.py`, `skill/industry-bottleneck-audit/scripts/install_skill.py` (with stale-file cleanup on upgrade), unit tests for helper scripts, and GitHub Actions CI.
+- Deduplicated `structure.classification` in `audit-bundle.schema.json`, removed unreferenced `demo/ai-short-drama-topology-v2-preview.png`, linked `demo/ai-short-drama-readme-card.html`, and removed leftover internal tool wording from the skill README.
 - Simplified the current public package to reusable methods, examples, and acceptance criteria; removed development briefs and iteration logs from the current tree. This does not retract earlier published versions.
 - Made visual acceptance model-independent and shortened conversation-source handling to evidence and permission boundaries.
-
 - Added a JEV-like bounded-decision visual pair: a 1100 x 580 README card and a self-contained interactive three-state explanation.
 - Kept capability evidence separate from conditional diffusion, category absorption, and single-vendor rent; exposed the strongest bypass, acceptance gate, exception paths, private feedback loop, and frozen public source ledger.
 
