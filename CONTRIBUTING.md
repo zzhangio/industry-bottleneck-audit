@@ -20,3 +20,16 @@ Keep changes narrow. A new universal rule should fix a repeated cross-domain fai
 
 Run `python -B scripts/prepublish_check.py` (or `scripts/prepublish-check.ps1` on Windows PowerShell) before opening a pull request.
 
+## Public push checks
+
+Set the repository's commit email to the GitHub-provided noreply address for your account. From the repository root, enable the tracked pre-push hook after checking for any existing hook configuration:
+
+```sh
+git config --show-origin --get core.hooksPath
+git config --local core.hooksPath .githooks
+```
+
+If you already use custom hooks, keep them and call `python -B scripts/check_noreply.py --pre-push REMOTE_URL` from your existing pre-push hook with Git's ref updates on standard input. Replace `REMOTE_URL` with the hook's second argument.
+
+The check requires Python and a full Git checkout. It rejects a push if any newly published commit has an author or committer email outside `users.noreply.github.com`. It reports the commit and field without echoing the email. GitHub CI also checks push and pull request commit ranges for `main`.
+

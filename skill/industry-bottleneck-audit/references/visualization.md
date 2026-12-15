@@ -118,8 +118,11 @@ Run from the skill directory or provide absolute paths:
 
 ```powershell
 python scripts/validate_audit_bundle.py examples/minimal-audit-bundle.json
-python scripts/render_audit_visual.py examples/minimal-audit-bundle.json output/audit-preview.html
+$preview = Join-Path ([System.IO.Path]::GetTempPath()) "audit-preview-$([guid]::NewGuid()).html"
+python scripts/render_audit_visual.py examples/minimal-audit-bundle.json $preview
 ```
+
+On macOS or Linux, run `preview_dir="$(mktemp -d)"` and use `"$preview_dir/audit-preview.html"` as the render command's output path. Keep generated reports outside the repository.
 
 The renderer is dependency-free and embeds the input bundle into one local HTML file. It provides:
 

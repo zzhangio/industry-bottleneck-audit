@@ -205,6 +205,7 @@ def run_tests(root: Path) -> None:
     _run([*py, str(validator), "--self-test"], cwd=root, env=env)
     _run([*py, str(validator), *(str(p) for p in examples)], cwd=root, env=env)
     _run([*py, "-m", "unittest", str(root / "scripts" / "test_prepublish_check.py")], cwd=root, env=env)
+    _run([*py, "-m", "unittest", str(root / "scripts" / "test_check_noreply.py")], cwd=root, env=env)
     for test_file in (
         "test_validate_audit_bundle.py",
         "test_render_audit_visual.py",

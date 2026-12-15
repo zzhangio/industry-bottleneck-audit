@@ -114,6 +114,26 @@ class LoopProfileValidatorTests(unittest.TestCase):
 
 
 class InstallSkillTests(unittest.TestCase):
+    def test_output_is_neither_installed_nor_removed_by_an_upgrade(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source, target = root / "source", root / "target"
+            for directory, content in ((source, "new preview"), (target, "saved preview")):
+                report = directory / "output" / "audit-preview.html"
+                report.parent.mkdir(parents=True)
+                report.write_text(content, encoding="utf-8")
+            (source / "SKILL.md").write_text("skill fixture", encoding="utf-8")
+            (source / "output" / "local-only.html").write_text("local report", encoding="utf-8")
+            manifest_path = target / install_skill.MANIFEST_NAME
+            manifest_path.write_text(json.dumps({"files": ["output/audit-preview.html"]}), encoding="utf-8")
+
+            with redirect_stdout(io.StringIO()):
+                install_skill.install_skill(source, target)
+
+            self.assertEqual((target / "output" / "audit-preview.html").read_text(encoding="utf-8"), "saved preview")
+            self.assertFalse((target / "output" / "local-only.html").exists())
+            self.assertEqual(json.loads(manifest_path.read_text(encoding="utf-8"))["files"], ["SKILL.md"])
+
     def test_install_preserves_user_files_and_cleans_only_manifested_stale_files(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "industry-bottleneck-audit"

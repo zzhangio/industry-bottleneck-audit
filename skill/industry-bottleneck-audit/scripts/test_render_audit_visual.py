@@ -4,8 +4,9 @@ import json
 import re
 import shutil
 import subprocess
+import sys
+import tempfile
 import unittest
-import uuid
 from pathlib import Path
 
 
@@ -279,17 +280,16 @@ class RenderAuditVisualTests(unittest.TestCase):
         self.assertEqual(actual, expected)
 
     def test_script_writes_utf8_html(self):
-        tmp = HERE / ".test-output" / str(uuid.uuid4())
-        tmp.mkdir(parents=True)
-        try:
-            output = tmp / "preview.html"
-            output.write_text(MODULE.render_bundle(self.base), encoding="utf-8")
-            self.assertTrue(output.read_text(encoding="utf-8").startswith("<!doctype html>"))
-        finally:
-            if output.exists():
-                output.unlink()
-            tmp.rmdir()
-            tmp.parent.rmdir()
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "preview.html"
+            example = HERE.parent / "examples" / "minimal-audit-bundle.json"
+            result = subprocess.run(
+                [sys.executable, "-B", str(HERE / "render_audit_visual.py"), str(example), str(output)],
+                capture_output=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(output.read_text(encoding="utf-8"), MODULE.render_bundle(self.base))
 
     @unittest.skipUnless(NODE_BIN, "node is required for JS behavior tests")
     def test_behavior_versioned_hypothesis_lookup_ignores_array_order(self):

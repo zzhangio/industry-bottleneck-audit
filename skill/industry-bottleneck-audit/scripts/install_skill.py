@@ -13,6 +13,10 @@ from pathlib import Path
 MANIFEST_NAME = ".install-manifest.json"
 
 
+def _is_output(rel: Path) -> bool:
+    return bool(rel.parts and rel.parts[0].lower() == "output")
+
+
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -23,7 +27,8 @@ def _sha256(path: Path) -> str:
 
 def _is_ignored(rel: Path) -> bool:
     return (
-        "__pycache__" in rel.parts
+        _is_output(rel)
+        or "__pycache__" in rel.parts
         or rel.suffix in {".pyc", ".pyo"}
         or rel.as_posix() == MANIFEST_NAME
     )
@@ -52,7 +57,8 @@ def _load_previous_manifest(target: Path) -> set[str] | None:
         if rel.is_absolute() or ".." in rel.parts:
             continue
         posix = rel.as_posix()
-        if posix != MANIFEST_NAME:
+        # A previous installer may have recorded generated previews. Leave them in place.
+        if posix != MANIFEST_NAME and not _is_output(rel):
             normalized.add(posix)
     return normalized
 

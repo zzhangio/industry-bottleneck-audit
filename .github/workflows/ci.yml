@@ -19,3 +19,23 @@ jobs:
         run: python -m pip install -r skill/industry-bottleneck-audit/requirements.txt
       - name: Run prepublish checks and tests
         run: python -B scripts/prepublish_check.py
+      - name: Check emails for commits added to main
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: python -B scripts/check_noreply.py --range "$BEFORE" "$AFTER"
+      - name: Check emails for commits proposed to main
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        env:
+          BEFORE: ${{ github.event.pull_request.base.sha }}
+          AFTER: ${{ github.event.pull_request.head.sha }}
+        run: python -B scripts/check_noreply.py --range "$BEFORE" "$AFTER"
+
+  windows-install:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the Windows PowerShell installer
+        shell: powershell
+        run: .\skill\industry-bottleneck-audit\scripts\test_install_skill.ps1

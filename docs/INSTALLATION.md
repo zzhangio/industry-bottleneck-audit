@@ -14,7 +14,9 @@ Windows PowerShell:
 .\skill\industry-bottleneck-audit\scripts\install_skill.ps1
 ```
 
-Both scripts copy the skill to `~/.codex/skills/industry-bottleneck-audit` (or `%USERPROFILE%\.codex\skills\industry-bottleneck-audit` on Windows), exclude Python caches, verify SHA-256 hashes, and record an `.install-manifest.json` so upgrades only clean up previously installed release files without deleting user-added notes (if no prior manifest exists, nothing is deleted). Use `--target <dir>` with `install_skill.py` to install into another agent's skill directory.
+Both scripts copy the skill to `~/.codex/skills/industry-bottleneck-audit` (or `%USERPROFILE%\.codex\skills\industry-bottleneck-audit` on Windows). They exclude Python caches and the skill's top-level `output/` directory, verify SHA-256 hashes, and record an `.install-manifest.json` so upgrades clean up previously installed release files. Existing local reports in `output/` are preserved.
+
+To try this package alongside another edition, use a separate target (`--target <dir>` in Python or `-Target <dir>` in PowerShell) and invoke its `SKILL.md` by path.
 
 Start a new task after installation so the skill is discovered.
 

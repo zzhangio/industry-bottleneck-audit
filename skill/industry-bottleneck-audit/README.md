@@ -51,8 +51,11 @@ python -m pip install -r requirements.txt
 
 ```powershell
 python scripts/validate_audit_bundle.py examples/minimal-audit-bundle.json
-python scripts/render_audit_visual.py examples/minimal-audit-bundle.json output/audit-preview.html
+$preview = Join-Path ([System.IO.Path]::GetTempPath()) "audit-preview-$([guid]::NewGuid()).html"
+python scripts/render_audit_visual.py examples/minimal-audit-bundle.json $preview
 ```
+
+macOS / Linux 可改用 `preview_dir="$(mktemp -d)"`，然后将第二条 Python 命令的输出参数设为 `"$preview_dir/audit-preview.html"`。把产物存放在仓库外。
 
 HTML 不依赖外部前端库，可离线打开；节点可点击查看 Gate/Leverage 机制、公司映射、证据、未知项、证伪条件和复查触发器。图只是同一审计 bundle 的视图，不维护第二套结论。
 

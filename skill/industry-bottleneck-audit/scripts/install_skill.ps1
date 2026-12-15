@@ -40,7 +40,7 @@ if (Test-Path -LiteralPath $manifestPath -PathType Leaf) {
             foreach ($entry in $parsed.files) {
                 if ($entry -is [string] -and -not [string]::IsNullOrWhiteSpace($entry)) {
                     $norm = $entry.Replace('\', '/').TrimStart('/')
-                    if ($norm -and $norm -ne $manifestName -and -not ($norm.Split('/') -contains '..') -and -not [System.IO.Path]::IsPathRooted($entry)) {
+                    if ($norm -and $norm -ne $manifestName -and $norm -notlike 'output/*' -and $norm -ne 'output' -and -not ($norm.Split('/') -contains '..') -and -not [System.IO.Path]::IsPathRooted($entry)) {
                         [void]$previousFiles.Add($norm)
                     }
                 }
@@ -54,10 +54,13 @@ if (Test-Path -LiteralPath $manifestPath -PathType Leaf) {
 $prefix = $sourcePath + '\'
 $sourceFiles = Get-ChildItem -LiteralPath $sourcePath -File -Recurse -Force |
     Where-Object {
+        $relativePosix = $_.FullName.Substring($prefix.Length).Replace('\', '/')
+        $relativePosix -notlike 'output/*' -and
+        $relativePosix -ne 'output' -and
         $_.FullName -notlike '*\__pycache__\*' -and
         $_.Extension -ne '.pyc' -and
         $_.Extension -ne '.pyo' -and
-        $_.FullName.Substring($prefix.Length).Replace('\', '/') -ne $manifestName
+        $relativePosix -ne $manifestName
     }
 
 $currentRelSet = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)

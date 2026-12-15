@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a public pre-push hook and CI checks for GitHub noreply commit emails.
+- Moved the documented preview output outside the checkout, excluded generated previews from both installers, and added Windows installer CI coverage.
 - Fixed validator missing-dependency path (`skill/` instead of `skills/`), self-test legacy-score warning, and defensive guards in `migrate_bundle_v012.py`.
 - Fixed `render_audit_visual.py` hypothesis version indexing (`hypothesis_id@version`), explicit primary-vs-feedback edge separation (`edge_role` + order-invariant cyclic layout), edge language-toggle state, missing `tabpanel` roles, and added rendering for `1.0-draft.3` `topology_transitions`, `scale_balances`, and `adoption_paths`; resynchronized `examples/minimal-audit-visual.html` and added JS behavioral tests.
 - Added cross-platform `scripts/prepublish_check.py` (ignoring only untracked local caches while rejecting tracked `.pyc`/`__pycache__`, with negative tests), `skill/industry-bottleneck-audit/scripts/install_skill.py` (with `.install-manifest.json`-scoped stale cleanup that preserves user-added files), unit tests for helper scripts, and GitHub Actions CI.

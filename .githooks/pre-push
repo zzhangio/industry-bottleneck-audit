@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+repo_root=$(git rev-parse --show-toplevel)
+if python3 --version >/dev/null 2>&1; then
+    exec python3 -B "$repo_root/scripts/check_noreply.py" --pre-push "$2"
+fi
+exec python -B "$repo_root/scripts/check_noreply.py" --pre-push "$2"
